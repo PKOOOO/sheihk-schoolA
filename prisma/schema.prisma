@@ -1,0 +1,75 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model UserProgress {
+  id            String   @id @default(cuid())
+  userId        String
+  courseId       String
+  videoWatched  Boolean  @default(false)
+  notesRead     Boolean  @default(false)
+  quizScore     Int?
+  quizCompleted Boolean  @default(false)
+  completedAt   DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([userId, courseId])
+  @@index([userId])
+}
+
+model Badge {
+  id        String   @id @default(cuid())
+  userId    String
+  badgeType String
+  badgeName String
+  earnedAt  DateTime @default(now())
+
+  @@unique([userId, badgeType])
+  @@index([userId])
+}
+
+model ForumThread {
+  id        String       @id @default(cuid())
+  userId    String
+  userName  String
+  userImage String?
+  title     String
+  content   String
+  category  String       @default("General")
+  replies   ForumReply[]
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@index([userId])
+}
+
+model ForumReply {
+  id        String      @id @default(cuid())
+  userId    String
+  userName  String
+  userImage String?
+  content   String
+  thread    ForumThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  threadId  String
+  createdAt DateTime    @default(now())
+
+  @@index([threadId])
+}
+
+model LeaderboardEntry {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  userName  String
+  userImage String?
+  totalScore Int     @default(0)
+  coursesCompleted Int @default(0)
+  badgesEarned Int   @default(0)
+  aiTitle   String?
+  updatedAt DateTime @updatedAt
+}
